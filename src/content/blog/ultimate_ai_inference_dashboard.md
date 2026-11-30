@@ -1,7 +1,7 @@
 ---
 title: "The Ultimate AI Inference Dashboard"
 description: "Multi layer observability into AI inference"
-pubDate: 2026-10-31
+pubDate: 2026-11-30
 tags: ["metrics", "monitoring", "observability", "inference", "dashboard"]
 ---
 

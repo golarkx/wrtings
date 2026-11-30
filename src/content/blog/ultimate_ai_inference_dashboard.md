@@ -1,6 +1,6 @@
 ---
-title: "Rethinking Serving Metrics for AI Inference"
-description: "Metrics to optimize for in Software & AI delivery"
+title: "The Ultimate AI Inference Dashboard"
+description: "Multi layer observability into AI inference"
 pubDate: 2026-10-31
 tags: ["metrics", "monitoring", "observability", "inference", "dashboard"]
 ---

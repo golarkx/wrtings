@@ -40,6 +40,8 @@ Request queues (Layer 3) and KV-cache space (Layer 2) look completely healthy. H
  
 End-to-End Latency (Layer 4) and Queued / Waiting Request Depth (Layer 3) both jump. Cold Start Duration rises while Pod Replica Count shows pods in a Not Ready state. Root Cause: The cluster autoscaler triggered a new pod rollout to handle traffic, but model weight download/initialization is taking 45 seconds per pod, backing up requests in the KServe queue. Typical when k8 clusters are configured for web-serving but serve AI; here are a few ways to avoid the AI inference cold start: https://golarkx.com/blog/grokking_ai_on_k8/
 
+Below is a snapshot of the serving layer dashboard implemented in grafana;
+![](./media/grafana_dashboard_kv.png)
 
 
 

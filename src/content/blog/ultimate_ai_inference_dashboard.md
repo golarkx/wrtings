@@ -9,7 +9,7 @@ What does the ultimate AI infernce dashboard look like?
 
 A dashboard that marries traditional web-serving indicators with  AI inference telemetry, enabling a view into the user experience from gateway down to silicon. Layered views help isolate issues: "Is that tail latency coming from the serving layer or the underlying model execution?" Combining a carefully selected metrics enabling quick diagnosis "if this happens and that happens when thats also flashing red means..." 
 
-Skipping the implementation details alone whether thats on datadog, splunk, or new relic ( although I included a link to a grafana dahsboard ), below illustrates the dashboard layout and metrics;
+Leaving the implementation details alone whether thats on datadog, splunk, or new relic, below illustrates the dashboard layout and metrics;
 ![](./media/ultimate_dashboard.png)
 
 
@@ -40,7 +40,7 @@ Request queues (Layer 3) and KV-cache space (Layer 2) look completely healthy. H
  
 End-to-End Latency (Layer 4) and Queued / Waiting Request Depth (Layer 3) both jump. Cold Start Duration rises while Pod Replica Count shows pods in a Not Ready state. Root Cause: The cluster autoscaler triggered a new pod rollout to handle traffic, but model weight download/initialization is taking 45 seconds per pod, backing up requests in the KServe queue. Typical when k8 clusters are configured for web-serving but serve AI; here are a few ways to avoid the AI inference cold start: https://golarkx.com/blog/grokking_ai_on_k8/
 
-Below is a snapshot of the serving layer dashboard implemented in grafana;
+Below is a snapshot of the serving layer dashboard implemented in grafana ( ( here is a link to the implementation covering all layers/metrics https://radianthaddock2503.grafana.net/goto/s9n5pp );
 ![](./media/grafana_dashboard_kv.png)
 
 

@@ -2,7 +2,7 @@
 title: "Rethinking Serving Metrics for AI Inference"
 description: "Metrics to optimize for in Software & AI delivery"
 pubDate: 2026-10-31
-tags: ["metrics", "optimization", ""]
+tags: ["metrics", "observability", "monitoring", "inference", "dashboard"]
 ---
 
 Traditional observability metrics for web services are useful for LLM inference, but they must be supplemented and interpreted differently. Generative AI serving introduces distinct workloads and resource constraints, making additional metrics necessary for several reasons:

@@ -17,11 +17,18 @@ Importance of the memory safety guarantees are execerbated by the speed in which
 ![](./media/rustc_guarantees.png)
 
 
-With the above in mind, below is a C vs Rust speed comparison for ubuqutious cryptography algorithsm. 
+With the above in mind, below is a C vs Rust speed comparison for two ubiquitous cryptography algorithms, SHA-256 and AES-128, on ARMv8-A. Each algorithm is implemented twice in each language: a plain scalar version built from bit-wise ops, and an accelerated version using the ARMv8 Crypto Extensions (`SHA256H/H2/SU0/SU1` for SHA-256, `AESE/AESMC` for AES). C is compiled with Apple Clang 21 at `-O2`. Rust is compiled with `--release`, opt-level 3, LTO and a single codegen unit, with the `sha2` and `aes` target features turned on. Both harnesses do 1000 warmup iterations followed by 10,000 timed iterations over a 4 KiB buffer, and each figure is the median of 3 runs.
 
-Finding 1 - Rust beats C in scalar compute for AES-128 ( with 12% higher throughput ), whereas C is marginally (3%) faster on SHA-256 scalar. I reckon with enough sweat ( or AI Credits these days ) one could optimize C code to match Rust for AES-128.
+| Algorithm | Variant | C | Rust |
+| :--- | :--- | :--- | :--- |
+| SHA-256 | Scalar | **~122 MB/s** | ~119 MB/s |
+| SHA-256 | ARMv8 Crypto Extensions | **~1262 MB/s** | ~1260 MB/s |
+| AES-128 | Scalar | ~227 MB/s | **~256 MB/s** |
+| AES-128 | ARMv8 Crypto Extensions | ~7400 MB/s | **~8780 MB/s** |
 
-Finding 2 - ARMv8 Crypto Extensions deliver an order-of-magnitude speedup in both algorithms; the scalar vs accelerated gap dwarfs the C vs Rust gap ( 10-34x speed up over scalar).
+**Finding 1 - Neither language wins outright.** Rust beats C on scalar AES-128 with about 12% higher throughput (~59 vs ~67 ns per block), whereas C is marginally (2-3%) faster on scalar SHA-256 (32.0 vs 32.9 µs per 4 KiB hash). At small input sizes SHA-256 is a statistical dead heat. I reckon with enough sweat ( or AI credits these days ) one could optimize the C code to match Rust for AES-128. The bigger point is that choosing Rust costs nothing in speed here, and you get the memory safety guarantees on top.
 
-https://github.com/golarkx/cryptography-standoff
+**Finding 2 - Hardware acceleration matters far more than the language.** The ARMv8 Crypto Extensions deliver an order-of-magnitude speedup in both algorithms: about 10x for SHA-256 and 33-34x for AES-128 over scalar. That gap dwarfs the C vs Rust gap. On accelerated SHA-256 the two languages are tied (1262 vs 1260 MB/s), which makes sense since both compile down to the same `SHA256H/H2/SU0/SU1` sequence. On accelerated AES-128, Rust pulls ahead by about 19% (~1.75 vs ~2.1 ns per block). The instructions are the same in both binaries. The difference comes from scheduling: rustc fully unrolls the 10 rounds, keeps the round keys in registers and folds the extra XORs. If your crypto code isn't using the hardware instructions, fix that before you worry about which language it is written in.
+
+Code, test vectors and full results: https://github.com/golarkx/cryptography-standoff
 

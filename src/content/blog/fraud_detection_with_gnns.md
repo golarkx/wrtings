@@ -11,12 +11,8 @@ Below is a graph built from 590K payment transactions. The red clusters are frau
 | ![](./media/gnn.png) | Nodes are linked by a dozen or so features such as transaction amount, product type, merchant location, issuer, payment processor, addresses linked to the consumer, email domain, and date and time. |
 | --- | --- |
 
-## Setup
-
 - **Dataset:** IEEE-CIS Fraud Detection ( https://www.kaggle.com/competitions/ieee-fraud-detection ), with 590,540 transactions and 393 features. Only **3.50%** are fraud.
-- **Metric:** PR-AUC. A model that predicts "not fraud" for everything scores 96.5% accuracy, and ROC-AUC barely moves when false positives pile up ( Saito and Rehmsmeier, 2015 ). In production every false positive is a declined legitimate customer, so precision matters.
 - **Models:** Random Forest (200 trees, depth 12), XGBoost (300 rounds, depth 8, lr 0.1), and a 2-layer GCN used as an embedding extractor for XGBoost.
-- **Hardware:** a single consumer CPU, with no GPU.
 - **Code:** https://github.com/golark/gnn_vs_xgboost
 
 ## Results

@@ -10,7 +10,7 @@ Below is a Graph Neural Network constructed from 590K payment transactions with 
 
 | ![](./media/gnn.png) 
 
-- **Dataset:** IEEE-CIS Fraud Detection ( https://www.kaggle.com/competitions/ieee-fraud-detection ), with 590,540 transactions and 393 features. Only **3.50%** are fraud.
+- **Dataset:** ![IEEE-CIS Fraud Detection](https://www.kaggle.com/competitions/ieee-fraud-detection), with 590,540 transactions and 393 features. Only **3.50%** are fraud.
 - **Models:** Random Forest (200 trees, depth 12), XGBoost (300 rounds, depth 8, lr 0.1), and a 2-layer GCN used as an embedding extractor for XGBoost.
 - **Code:** https://github.com/golark/gnn_vs_xgboost
 

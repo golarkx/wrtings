@@ -6,10 +6,9 @@ tags: ["GNN", "XGBoost", "Fraud Detection", "infrastructure", "benchmark", "ONNX
 
 ---
 
-Below is a graph built from 590K payment transactions. The red clusters are fraud. It makes a nice visual case for GNNs. In production, though, the real constraint is the **authorization SLA**: a card payment has to be approved or declined at the checkout terminal in **under 100ms**, end to end. Fraud scoring gets a small slice of that budget. That is where decision tree ensembles like XGBoost shine. At inference time they reduce to a sequence of boolean comparisons that runs in microseconds on a plain CPU. GNNs can uncover fraud rings that tabular models miss, but multi-hop inference doesn't fit on the critical path.
+Below is a Graph Neural Network constructed from 590K payment transactions with the red cumulations indicating the fraudulent transaction. Visually it is quite pleasing to see these cumulations in support of the GNNs, in practice though it is quite a challenge to beat the production level performance of the decision trees such as Random Forest, and XGBoost. An ensemble tree trickles down to a sequence of boolean gates during inference with microsecond latency on CPU. They are cheap, fast & accurate. GNNs though are still useful as they can uncover hidden fraud rings that individual tabular profiles fail to expose. Yet, deploying GNNs within high-throughput production environments introduces severe computational, memory, and latency hurdles that challenge sub 100 millisecond real-time payment SLAs.
 
-| ![](./media/gnn.png) | Nodes are linked by a dozen or so features such as transaction amount, product type, merchant location, issuer, payment processor, addresses linked to the consumer, email domain, and date and time. |
-| --- | --- |
+| ![](./media/gnn.png) 
 
 - **Dataset:** IEEE-CIS Fraud Detection ( https://www.kaggle.com/competitions/ieee-fraud-detection ), with 590,540 transactions and 393 features. Only **3.50%** are fraud.
 - **Models:** Random Forest (200 trees, depth 12), XGBoost (300 rounds, depth 8, lr 0.1), and a 2-layer GCN used as an embedding extractor for XGBoost.

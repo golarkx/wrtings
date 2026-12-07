@@ -46,32 +46,17 @@ The result is **10–100ms** of inference. That can use up the whole authorizati
 The hybrid result points to the design. The GNN doesn't make the decision. It **produces embeddings**, and XGBoost scores the transaction on those embeddings plus the tabular features. The serving path looks like this:
 
 ```
-request → feature/graph service (Redis / graph DB: fetch k-hop neighbours, capped fanout)
+request → feature/graph service (Redis: fetch k-hop neighbours, capped fanout)
         → Triton ensemble: [GNN embedder (PyTorch/TorchScript)] → [XGBoost (FIL)]
         → threshold / rules → decision
 ```
 
-1. **Feature/graph service:** the request is keyed by its entities (card, device, email domain, address). The service fetches tabular features and the **k-hop neighbourhood** from Redis or a graph DB. Fan-out is **capped** with a fixed number of sampled neighbours per hop, so a supernode like a popular merchant or a shared IP can't blow up the latency. In practice this stage sets the latency budget, so keep k small (1–2 hops) and co-locate the store with the inference servers.
+1. **Feature/graph service:** the request is keyed by its entities (card, device, email domain, address). The service fetches tabular features and the **k-hop neighbourhood** from Redis. 
 2. **Triton ensemble:** a single ensemble model in NVIDIA Triton Inference Server chains the two steps, so tensors pass between them inside the server with no extra network hop:
    - **GNN embedder** (PyTorch exported to TorchScript): runs message passing over the fetched subgraph and outputs an embedding for the target transaction.
    - **XGBoost** on the **FIL backend** (Forest Inference Library): concatenates the embedding with the tabular features and returns a fraud probability. FIL runs tree ensembles on GPU or CPU, so the tree model keeps its microsecond-level scoring.
-   - Triton's **dynamic batching** groups concurrent requests, which raises GNN throughput at a small, bounded cost in queueing delay.
-3. **Threshold / rules → decision:** the score is compared to a threshold tuned for an operating point (for example, 90% recall at an acceptable false-decline rate). Business rules (velocity limits, allow and deny lists, regulatory checks) run alongside it, and the result is approve, decline or step-up authentication.
 
-**Alternative: ONNX Runtime for both models.** Instead of running TorchScript and FIL as two separate backends, both models can be exported to ONNX and served by **ONNX Runtime**, either standalone or through Triton's `onnxruntime` backend.
-
-- **GNN export:** `torch.onnx.export` with **dynamic axes** for the node and edge dimensions, because every request brings a different-sized subgraph. Message-passing layers such as GCN lower to gather and scatter ops (`ScatterElements` / `ScatterND`). Check that every layer you use exports cleanly, since custom or sparse ops are the usual sticking point.
-- **XGBoost export:** `onnxmltools` (`convert_xgboost`) produces the ONNX-ML `TreeEnsembleClassifier` op, which ONNX Runtime runs natively and fast on CPU. Hummingbird is another option: it compiles trees into tensor ops, which suits GPU execution.
-- **One runtime, one artifact:** with both models in ONNX, they can be merged into a **single graph** (`onnx.compose`): subgraph in, embedding concatenated with tabular features, fraud score out. That means one model file to version and deploy, no Python on the hot path, and no copies between frameworks.
-- **Execution providers:** the same model runs on the CPU, CUDA, TensorRT or OpenVINO execution provider. That matters for fraud scoring, which is often CPU-bound and deployed in many regions where GPUs are expensive or unavailable.
-- **Optimisations:** ONNX Runtime's graph optimisations (constant folding, operator fusion) and **INT8 quantization** of the GNN reduce latency and memory per replica.
-- **Caveats:** verify **numerical parity** against the original models after export, especially the tree thresholds and the precision-recall operating point. Benchmark against FIL too: on GPU, FIL is usually faster for large tree ensembles, so ONNX Runtime wins on portability and simplicity rather than always on raw speed.
-
-**Making it fit in 100ms.** If the online k-hop fetch and GNN pass are too slow at p99, move the GNN embedder **off the request path**. Run it asynchronously in micro-batches, write per-entity embeddings to the feature store, and have the online path do a single key lookup into XGBoost only. That gives the ~3.5 µs scoring time back. The cost is **freshness**: a ring that forms after the last embedding refresh isn't visible yet. A practical setup combines both: precomputed embeddings by default, with online k-hop inference only for high-risk or high-value transactions that can afford the extra milliseconds. Either way, splitting the GNN and XGBoost lets each be retrained on its own schedule to handle drift.
-
-## Takeaway
-
-For real-time authorization, **XGBoost is the default**: accurate, around 3.5 µs per transaction, an 8 MB model, stateless and simple to scale. GNNs are worth having for ring detection, but as an embedding step that feeds the tree model. That step runs online in a Triton ensemble with capped fan-out when the budget allows, and asynchronously through a feature store when it doesn't.
+Key takeaway is that for real-time authorization, **XGBoost is the default**: accurate, around 3.5 µs per transaction, an 8 MB model, stateless and simple to scale. GNNs are useful for complex cases, but as an embedding step that feeds the tree model and runs asyncronously off the critical request path. 
 
 ## References
 

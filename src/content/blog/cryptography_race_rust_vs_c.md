@@ -1,7 +1,7 @@
 ---
 title: "Cryptography Race Rust vs C"
 description: "Rust vs C cryptography implementations on ARMv8-A"
-pubDate: 2026-11-30
+pubDate: 2026-10-05
 tags: ["rust", "aes-128", "sha-256", "c", "benchmark"]
 
 ---

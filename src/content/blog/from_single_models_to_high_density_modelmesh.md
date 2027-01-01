@@ -1,7 +1,7 @@
 ---
 title: "From Single Models to High-Density ModelMesh"
 description: "Production ML Inference with KServe"
-pubDate: 2026-10-31
+pubDate: 2025-06-12
 tags: ["modelmesh", "kserve"]
 ---
 

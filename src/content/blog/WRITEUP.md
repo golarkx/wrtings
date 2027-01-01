@@ -1,9 +1,5 @@
----
-title: "Choosing an inference framework for agentic workloads: vLLM, SGLang and TensorRT-LLM"
-description: "Performance comparison for agentic workload"
-pubDate: 2026-12-30
-draft: false
----
+
+# Choosing an inference framework for agentic workloads: vLLM, SGLang and TensorRT-LLM
 
 On a single H100 PCIe, replaying recorded coding-agent sessions, vLLM and SGLang perform practically the same. Both serve 8 sessions at once comfortably. At 16, all three frameworks run out of KV cache, and on vLLM and SGLang output falls by about 74% compared with 8 sessions. TensorRT-LLM was about 23% slower with a single session; its speed under load was not measured due to GPU overheating during the run. 
 

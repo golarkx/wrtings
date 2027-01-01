@@ -1,7 +1,7 @@
 ---
 title: "Rethinking Serving Metrics for AI Inference"
 description: "Metrics to optimize for in Software & AI delivery"
-pubDate: 2026-10-31
+pubDate: 2026-09-15
 tags: ["metrics", "observability", "monitoring", "inference", "dashboard"]
 ---
 

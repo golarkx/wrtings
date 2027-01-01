@@ -1,7 +1,7 @@
 ---
 title: "Graph Neural Networks & Fraud Detection"
 description: "Graph Neural Networks vs. Ensemble Tree-Based Models in Real-Time Payment Fraud Detection"
-pubDate: 2026-11-30
+pubDate: 2026-07-13
 tags: ["GNN", "XGBoost", "Fraud Detection", "infrastructure", "benchmark", "ONNX", "Triton"]
 
 ---
